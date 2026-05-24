@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetherflow R&D Analytics Suite</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Plotly.js CDN -->
+    <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">Æ</div>
+                <div class="brand-name">Aetherflow</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" id="nav-home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>Dashboard Home</span>
+                </li>
+                <li class="nav-item" id="nav-sci">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span>Scientific Plots</span>
+                </li>
+                <li class="nav-item" id="nav-trend">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>Trend Analysis</span>
+                </li>
+                <li class="nav-item" id="nav-stats">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+                    <span>Statistical Suite</span>
+                </li>
+                <li class="nav-item" id="nav-report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>Workflow & Reports</span>
+                </li>
+            </ul>
+            
+            <div class="data-status-panel">
+                <div class="status-title">Active Dataset</div>
+                <div class="status-badge">
+                    <span class="status-dot" id="active-data-dot"></span>
+                    <span id="active-data-name">No Data Loaded</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Workspace Canvas -->
+        <main class="workspace">
+            
+            <!-- Top Header -->
+            <header class="header-bar">
+                <h2 class="header-title" id="pane-title">Dashboard Home</h2>
+                <div class="user-badge">
+                    <span>🔬</span>
+                    <span>Analyst Workspace</span>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <div class="content-pane">
+                
+                <!-- 1. DASHBOARD HOME PANE -->
+                <section class="pane-section active" id="pane-home-content">
+                    <div class="home-grid">
+                        <div class="glass-card">
+                            <h3 class="card-title">Upload Experimental Data</h3>
+                            <div class="upload-dropzone" id="dropzone">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <div class="upload-text">Drag and drop your data file here</div>
+                                <div class="upload-subtext">Supports CSV, TSV, XLS, XLSX formats (up to 50MB)</div>
+                                <input type="file" id="file-input" style="display: none;" accept=".csv,.tsv,.xls,.xlsx">
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card">
+                            <h3 class="card-title">Load Sample Datasets</h3>
+                            <div class="sample-grid">
+                                <div class="sample-card" id="sample-dose-response">
+                                    <div class="sample-name">Dose-Response Assays</div>
+                                    <div class="sample-desc">Concentration-dependent cell viability curves for sigmoidal Hill fitting. Calculates EC50 parameters.</div>
+                                </div>
+                                <div class="sample-card" id="sample-spectroscopy">
+                                    <div class="sample-name">Spectroscopy Profile</div>
+                                    <div class="sample-desc">Overlaid spectra data with baseline drift. Demonstrates subtraction fits and multi-peak detection.</div>
+                                </div>
+                                <div class="sample-card" id="sample-pca">
+                                    <div class="sample-name">High-Dimensional Cell Metrics</div>
+                                    <div class="sample-desc">Multiparametric cellular morphology metrics across treatment conditions. Used for dimensional scaling.</div>
+                                </div>
+                                <div class="sample-card" id="sample-batch">
+                                    <div class="sample-name">Bioreactor Batch Trends</div>
+                                    <div class="sample-desc">Time-series process monitor with simulated sensor anomalies, dropouts, and temp spikes. Outlier flagging demo.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card" style="margin-top: 24px; display: none;" id="dataset-metadata-card">
+                        <h3 class="card-title">Loaded Dataset Metadata</h3>
+                        <div class="form-grid" style="grid-template-columns: 1fr 2fr;">
+                            <div>
+                                <table class="data-table" style="width: 100%;">
+                                    <tr><td><b>Filename</b></td><td id="meta-filename">-</td></tr>
+                                    <tr><td><b>Total Rows</b></td><td id="meta-rows">-</td></tr>
+                                    <tr><td><b>Variables</b></td><td id="meta-cols">-</td></tr>
+                                </table>
+                            </div>
+                            <div class="data-table-container">
+                                <table class="data-table" id="metadata-types-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Column Variable</th>
+                                            <th>Detected DataType</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. SCIENTIFIC PLOTS PANE -->
+                <section class="pane-section" id="pane-sci-content">
+                    <div class="workspace-split">
+                        <div class="controls-pane glass-card">
+                            <h3 class="card-title" style="margin-bottom: 8px;">Analysis Setup</h3>
+                            
+                            <div class="form-group">
+                                <label>Scientific Fit Model</label>
+                                <select class="form-select" id="sci-fit-model">
+                                    <option value="dose-response">Dose-Response Sigmoidal (EC50)</option>
+                                    <option value="spectroscopy">Spectroscopy (Baseline & Peaks)</option>
+                                </select>
+                            </div>
+                            
+                            <!-- X Axis -->
+                            <div class="form-group">
+                                <label id="sci-x-label">Independent Variable (X)</label>
+                                <select class="form-select column-selector-x" id="sci-x-col">
+                                    <!-- Options populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <!-- Y Axis / Multi-select for Dose Response -->
+                            <div class="form-group" id="sci-group-dose-y">
+                                <label>Dependent Variables (Y) - Curves to Fit</label>
+                                <div class="checkbox-list column-selector-y-list" id="sci-y-cols-list">
+                                    <!-- Options populated by JS -->
+                                </div>
+                            </div>
+                            
+                            <!-- Spectroscopy Settings -->
+                            <div id="spectroscopy-settings-group" style="display: none; display: flex; flex-direction: column; gap: 15px;">
+                                <div class="form-group">
+                                    <label>Spectrum Channel (Y)</label>
+                                    <select class="form-select" id="spec-y-col">
+                                        <!-- Populated by JS -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Baseline Correction Method</label>
+                                    <select class="form-select" id="spec-baseline-method">
+                                        <option value="linear">Linear Drift Subtraction</option>
+                                        <option value="offset">Minimum Offset Subtraction</option>
+                                        <option value="polynomial">Polynomial Baseline Fit</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="spec-poly-order-group">
+                                    <label>Baseline Polynomial Order</label>
+                                    <input type="number" class="form-control" id="spec-poly-order" value="2" min="1" max="5">
+                                </div>
+                                <div class="form-group">
+                                    <label>Peak Detection Prominence (relative)</label>
+                                    <input type="range" id="spec-prominence" min="0.005" max="0.1" step="0.005" value="0.02" style="accent-color: var(--accent-cyan);">
+                                    <span id="spec-prominence-val" style="font-size: 11px; text-align: right; color: var(--text-secondary);">0.02</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Min Distance Between Peaks</label>
+                                    <input type="number" class="form-control" id="spec-min-dist" value="10" min="1">
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary" id="btn-run-sci" style="margin-top: auto;">Calculate Fit Models</button>
+                        </div>
+                        
+                        <div class="chart-pane">
+                            <div class="chart-canvas-container">
+                                <div class="chart-placeholder" id="sci-placeholder">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20V14"></path></svg>
+                                    <p>Select variables and run calculations to plot</p>
+                                </div>
+                                <div class="chart-canvas" id="sci-chart"></div>
+                            </div>
+                            
+                            <div class="results-drawer">
+                                <h4>Regression & Curve Fit Logs</h4>
+                                <div class="results-console" id="sci-console-output">No calculations executed yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 3. TREND ANALYSIS PANE -->
+                <section class="pane-section" id="pane-trend-content">
+                    <div class="workspace-split">
+                        <div class="controls-pane glass-card">
+                            <h3 class="card-title">Trend Configuration</h3>
+                            
+                            <div class="form-group">
+                                <label>Independent Variable (X)</label>
+                                <select class="form-select column-selector-x" id="trend-x-col">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Measurement Variable (Y)</label>
+                                <select class="form-select" id="trend-y-col">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Grouping Variable (optional)</label>
+                                <select class="form-select" id="trend-group-col">
+                                    <option value="">None (Combine All)</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <hr style="border: 0; border-top: 1px solid var(--border-color);">
+                            
+                            <div class="form-group">
+                                <label>Regression Trend Model</label>
+                                <select class="form-select" id="trend-fit-type">
+                                    <option value="linear">Linear Fit (y = mx + c)</option>
+                                    <option value="exponential">Exponential Fit (y = a*e^bx)</option>
+                                    <option value="polynomial">Polynomial Fit (y = sum(c_i * x^i))</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" id="trend-poly-degree-group" style="display: none;">
+                                <label>Polynomial Fit Order</label>
+                                <input type="number" class="form-control" id="trend-poly-deg" value="2" min="2" max="6">
+                            </div>
+                            
+                            <hr style="border: 0; border-top: 1px solid var(--border-color);">
+                            
+                            <div class="form-group">
+                                <label>Outlier Rejection Model</label>
+                                <select class="form-select" id="trend-outlier-method">
+                                    <option value="iqr">Interquartile Range (IQR)</option>
+                                    <option value="zscore">Standardized Z-Score</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label id="trend-outlier-thresh-lbl">IQR Threshold Factor</label>
+                                <input type="number" class="form-control" id="trend-outlier-thresh" value="1.5" step="0.1" min="0.5">
+                            </div>
+                            
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="trend-exclude-outliers" checked>
+                                <label for="trend-exclude-outliers">Exclude outliers from regression fit</label>
+                            </div>
+                            
+                            <button class="btn btn-primary" id="btn-run-trend" style="margin-top: 10px;">Fit Trend model</button>
+                        </div>
+                        
+                        <div class="chart-pane">
+                            <div class="chart-canvas-container">
+                                <div class="chart-placeholder" id="trend-placeholder">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    <p>Select trend variables to fit model curves</p>
+                                </div>
+                                <div class="chart-canvas" id="trend-chart"></div>
+                            </div>
+                            
+                            <div class="results-drawer">
+                                <h4>Outliers & Fit Details</h4>
+                                <div class="results-console" id="trend-console-output">No trend models fitted.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 4. STATISTICAL INFERENCE PANE -->
+                <section class="pane-section" id="pane-stats-content">
+                    <div class="workspace-split">
+                        <div class="controls-pane glass-card">
+                            <h3 class="card-title">Stats Settings</h3>
+                            
+                            <div class="form-group">
+                                <label>Grouping Category (Factor)</label>
+                                <select class="form-select" id="stats-group-col">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Response Metric (Value)</label>
+                                <select class="form-select" id="stats-val-col">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Plot Representation</label>
+                                <select class="form-select" id="stats-plot-type">
+                                    <option value="box">Boxplots + Data Overlay</option>
+                                    <option value="violin">Violin Plots</option>
+                                    <option value="bar">Mean Bars + 95% Confidence Interval</option>
+                                </select>
+                            </div>
+                            
+                            <button class="btn btn-primary" id="btn-run-stats" style="margin-top: auto;">Run Statistical Tests</button>
+                        </div>
+                        
+                        <div class="chart-pane">
+                            <div class="chart-canvas-container">
+                                <div class="chart-placeholder" id="stats-placeholder">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line></svg>
+                                    <p>Select a grouping column and metric to perform statistical analysis</p>
+                                </div>
+                                <div class="chart-canvas" id="stats-chart"></div>
+                            </div>
+                            
+                            <div class="glass-card" style="padding: 16px; max-height: 250px; overflow-y: auto;">
+                                <h4 style="font-size: 13px; text-transform: uppercase; margin-bottom: 8px; color: var(--accent-cyan);">Calculated Summary Statistics</h4>
+                                <div class="data-table-container">
+                                    <table class="data-table" id="stats-summary-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Group Category</th>
+                                                <th>N Count</th>
+                                                <th>Mean Value</th>
+                                                <th>Std Dev</th>
+                                                <th>Std Error</th>
+                                                <th>95% CI Limit</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Populated by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 10px;" id="stats-test-container">
+                                    <span style="font-size: 12px; font-weight: 600; color: var(--text-primary);" id="stats-inference-text">No test calculations performed yet.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 5. WORKFLOWS & REPORTS PANE -->
+                <section class="pane-section" id="pane-report-content">
+                    <div class="home-grid">
+                        
+                        <!-- Report Builder Form -->
+                        <div class="glass-card">
+                            <h3 class="card-title">Assemble PDF Report</h3>
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                <div class="form-group">
+                                    <label>Report Header Title</label>
+                                    <input type="text" class="form-control" id="rep-title" value="R&D Experimental Analytics Report">
+                                </div>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Lead Investigator / Analyst</label>
+                                        <input type="text" class="form-control" id="rep-author" value="Dr. Ibrahim">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Project / Notebook Reference</label>
+                                        <input type="text" class="form-control" id="rep-project" value="PRJ-RD-2026">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Executive Summary / Scientific Findings</label>
+                                    <textarea class="form-control" id="rep-summary" rows="5" placeholder="Enter findings, conclusions, or critical notes to incorporate into the PDF report..."></textarea>
+                                </div>
+                                
+                                <div class="pane-actions" style="margin-top: 10px;">
+                                    <button class="btn btn-secondary" id="btn-export-workflow">
+                                        <span>⚙️</span> Generate Replication Script
+                                    </button>
+                                    <button class="btn btn-primary" id="btn-export-pdf">
+                                        <span>📄</span> Compile PDF Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Replication Script Panel -->
+                        <div class="glass-card" style="display: flex; flex-direction: column;">
+                            <h3 class="card-title">Reproducible Python Code</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                                Download or copy this script to rerun the exact model fits and interactive plots on your desktop:
+                            </p>
+                            
+                            <div class="code-container" style="flex-grow: 1;">
+                                <button class="btn btn-copy" id="btn-copy-code">Copy</button>
+                                <pre class="code-pre" id="reproduce-code"># Choose an analysis type and click "Generate Replication Script" on the left.</pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Feedback -->
+    <div class="toast" id="toast-el">
+        <span id="toast-text">Action completed</span>
+    </div>
+    
+    <!-- JS Logic Links -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

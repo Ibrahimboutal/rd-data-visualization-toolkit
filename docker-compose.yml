@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  aetherflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aetherflow_analytics
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
